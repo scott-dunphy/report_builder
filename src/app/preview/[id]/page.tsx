@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useReportStore } from '@/stores/reportStore';
 import { PAGE_DIMENSIONS } from '@/lib/types';
 import type { ReportTemplate, PageElement, TextElement, ImageElement, ChartElement, ShapeElement } from '@/lib/types';
@@ -128,13 +128,6 @@ function PreviewElement({ element }: { element: PageElement }) {
       if (s.shapeType === 'line' || s.shapeType === 'divider') {
         const color = s.stroke ?? s.fill ?? '#1a365d';
         const thickness = s.strokeWidth ?? 2;
-        if (ss === 'solid') {
-          return (
-            <div style={{ ...style, display: 'flex', alignItems: 'center' }}>
-              <div style={{ width: '100%', height: thickness, backgroundColor: color }} />
-            </div>
-          );
-        }
         return (
           <div style={{ ...style, display: 'flex', alignItems: 'center' }}>
             <div style={{ width: '100%', height: 0, borderTop: `${thickness}px ${ss} ${color}` }} />
@@ -158,7 +151,6 @@ function PreviewElement({ element }: { element: PageElement }) {
 export default function PreviewPage() {
   const report = useReportStore(s => s.report);
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -166,12 +158,14 @@ export default function PreviewPage() {
   }, []);
 
   useEffect(() => {
-    if (ready && report && searchParams.get('print') === '1') {
-      // Small delay to ensure charts render
-      const timer = setTimeout(() => window.print(), 500);
-      return () => clearTimeout(timer);
+    if (ready && report) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('print') === '1') {
+        const timer = setTimeout(() => window.print(), 800);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [ready, report, searchParams]);
+  }, [ready, report]);
 
   if (!ready || !report) {
     return (
@@ -238,7 +232,6 @@ export default function PreviewPage() {
                   left: 0,
                   right: 0,
                   height: report.headerConfig.height,
-                  borderBottom: '1px solid #eee',
                 }}>
                   {report.headerConfig.elements.map(el => (
                     <PreviewElement key={el.id} element={el} />
@@ -259,7 +252,6 @@ export default function PreviewPage() {
                   left: 0,
                   right: 0,
                   height: report.footerConfig.height,
-                  borderTop: '1px solid #eee',
                 }}>
                   {report.footerConfig.elements.map(el => (
                     <PreviewElement key={el.id} element={el} />

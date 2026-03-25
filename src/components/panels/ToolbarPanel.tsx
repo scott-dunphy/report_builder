@@ -44,7 +44,7 @@ export default function ToolbarPanel() {
 
   const handleExportPDF = () => {
     saveTemplate(report);
-    exportPDF(report);
+    router.push(`/preview/${report.id}?print=1`);
   };
 
   return (

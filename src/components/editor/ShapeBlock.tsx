@@ -12,14 +12,6 @@ export default function ShapeBlock({ element }: Props) {
   if (element.shapeType === 'line' || element.shapeType === 'divider') {
     const color = element.stroke ?? element.fill ?? '#1a365d';
     const thickness = element.strokeWidth ?? 2;
-
-    if (strokeStyle === 'solid') {
-      return (
-        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
-          <div style={{ width: '100%', height: thickness, backgroundColor: color }} />
-        </div>
-      );
-    }
     return (
       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
         <div style={{
